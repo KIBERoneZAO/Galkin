@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Открытка для Семьи</title>
+    <style>
+        /* --- Основные стили --- */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f8fb;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            /* Кастомный курсор-котик (используем SVG data URI для простоты) */
+            cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg'  width='32' height='32' viewport='0 0 32 32' style='fill:black;font-size:24px'><text y='28'>😺</text></svg>") 16 16, auto;
+        }
+
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 40px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        /* --- Сетка для карточек --- */
+        .cards-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 60px;
+            max-width: 1200px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            width: 300px;
+            padding: 20px;
+            text-align: center;
+            transition: transform 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card:hover {
+            transform: translateY(-10px);
+        }
+
+        /* Декоративная полоска сверху карточки */
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+        }
+
+        .card-mom::before { background-color: #ff6b6b; }
+        .card-dad::before { background-color: #4ecdc4; }
+        .card-sister::before { background-color: #ffe66d; }
+
+        /* Иконки внутри карточек (стилизованные эмодзи) */
+        .card-icon {
+            font-size: 50px;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .card h3 {
+            margin: 10px 0;
+            font-size: 1.5rem;
+        }
+
+        .card p {
+            color: #7f8c8d;
+            line-height: 1.5;
+        }
+
+        /* --- Секретная секция (как на картинке) --- */
+        .secret-section {
+            text-align: center;
+            margin-top: 20px;
+            padding: 40px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            max-width: 600px;
+            width: 100%;
+        }
+
+        .secret-icons {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-bottom: 20px;
+        }
+
+        /* Имитация иконок из исходной картинки */
+        .icon-draw {
+            font-size: 40px;
+            color: #f1c40f; /* Желтый орел */
+        }
+        .icon-pizza {
+            font-size: 40px;
+            color: #3498db; /* Синяя пицца */
+        }
+        .icon-wheel {
+            font-size: 40px;
+            color: #2c3e50; /* Черное колесо */
+        }
+
+        .text-label {
+            font-size: 14px;
+            font-weight: bold;
+            margin-top: 5px;
+            display: block;
+        }
+        .text-red { color: #e74c3c; }
+        .text-black { color: #2c3e50; }
+
+        /* --- Кнопка и Модальное окно --- */
+        .secret-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 18px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(118, 75, 162, 0.4);
+        }
+
+        .secret-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 20px rgba(118, 75, 162, 0.6);
+        }
+
+        /* Модальное окно */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 500px;
+            position: relative;
+            animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes popIn {
+            from { transform: scale(0.5); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .modal-content h2 {
+            color: #764ba2;
+            font-size: 2rem;
+        }
+
+        .modal-content p {
+            font-size: 1.2rem;
+            margin-top: 15px;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: 24px;
+            cursor: pointer;
+            color: #aaa;
+        }
+
+        /* --- Конфетти --- */
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background-color: #f00;
+            animation: fall linear forwards;
+            z-index: 1001;
+            top: -10px;
+        }
+
+        @keyframes fall {
+            to { transform: translateY(100vh) rotate(720deg); }
+        }
+
+    </style>
+</head>
+<body>
+
+    <h1>Семейные Поздравления</h1>
+
+    <!-- Карточки для семьи -->
+    <div class="cards-container">
+        <!-- Карточка Мамы -->
+        <div class="card card-mom">
+            <span class="card-icon">❤️</span>
+            <h3>Маме</h3>
+            <p>Спасибо за твою заботу и любовь! Ты самая лучшая мама на свете. Пусть каждый день приносит радость!</p>
+        </div>
+
+        <!-- Карточка Папы -->
+        <div class="card card-dad">
+            <span class="card-icon">👔</span>
+            <h3>Папе</h3>
+            <p>Ты наша опора и защита! Спасибо за мудрость и силу. Желаем тебе успехов и здоровья!</p>
+        </div>
+
+        <!-- Карточка Сестры -->
+        <div class="card card-sister">
+            <span class="card-icon">✨</span>
+            <h3>Сестренке</h3>
+            <p>Самой лучшей сестре! Оставайся такой же веселой и яркой. Пусть все мечты сбываются!</p>
+        </div>
+    </div>
+
+    <!-- Секретная секция на основе картинки -->
+    <div class="secret-section">
+        <div class="secret-icons">
+            <!-- Эмуляция иконок из исходного изображения -->
+            <div>
+                <span class="icon-draw"></span>
+                <span class="text-label">...</span>
+            </div>
+            <div>
+                <span class="icon-pizza">🍕</span>
+                <span class="text-label text-red">лето</span>
+            </div>
+            <div>
+                <span class="icon-wheel">🍋</span>
+                <span class="text-label text-black">секрет</span>
+            </div>
+        </div>
+        
+        <button class="secret-btn" onclick="openSecret()">Нажми меня!</button>
+    </div>
+
+    <!-- Модальное окно -->
+    <div class="modal" id="secretModal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeSecret()">&times;</span>
+            <h2>🎉 СЕКРЕТ РАСКРЫТ! </h2>
+            <p>Вы — самые лучшие люди на земле!</p>
+            <p>Любви, счастья и удачи вашей семье! 🏠💖</p>
+        </div>
+    </div>
+
+    <script>
+        function openSecret() {
+            const modal = document.getElementById('secretModal');
+            modal.style.display = 'flex';
+            createConfetti();
+        }
+
+        function closeSecret() {
+            const modal = document.getElementById('secretModal');
+            modal.style.display = 'none';
+        }
+
+        // Функция создания конфетти
+        function createConfetti() {
+            const colors = ['#ff6b6b', '#4ecdc4', '#ffe66d', '#a8e6cf', '#fdcb6e'];
+            
+            for (let i = 0; i < 100; i++) {
+                const confetti = document.createElement('div');
+                confetti.classList.add('confetti');
+                
+                // Случайная позиция по горизонтали
+                confetti.style.left = Math.random() * 100 + 'vw';
+                // Случайный цвет
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                // Случайная длительность падения
+                confetti.style.animationDuration = (Math.random() * 2 + 2) + 's';
+                // Случайная задержка
+                confetti.style.animationDelay = Math.random() + 's';
+                
+                document.body.appendChild(confetti);
+
+                // Удаляем элемент после анимации, чтобы не засорять DOM
+                setTimeout(() => {
+                    confetti.remove();
+                }, 4000);
+            }
+        }
+    </script>
+</body>
+</html>
